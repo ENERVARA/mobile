@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/context_ext.dart';
+import '../../router/app_router.dart' show shellNavigatorKey;
 import '../../state/nova_ui_provider.dart';
 import '../../state/shell_ui_provider.dart';
 import '../screens/nova/nova_panel.dart';
@@ -69,15 +70,30 @@ class _AppShellState extends ConsumerState<AppShell> with TickerProviderStateMix
     final drawerOpen = ref.watch(shellUiProvider.select((s) => s.drawerOpen));
     final novaOpen = ref.watch(novaUiProvider.select((s) => s.open));
 
+    // `widget.child` is go_router's own nested Navigator for every route
+    // inside this shell (/care, /care/book, lab/prescription detail, …) — a
+    // SEPARATE stack from the outer root Navigator that this PopScope's own
+    // enclosing route lives in. Without checking it here, this PopScope
+    // reports canPop:true the instant drawer/Nova are closed and the SHELL's
+    // own single root-level entry gets popped on the very first back press —
+    // collapsing the whole app (nothing sits behind it, since login/splash
+    // navigate here via go(), which replaces rather than pushes) — instead of
+    // the nested stack popping its own top pushed page first, as it would if
+    // this PopScope didn't sit between it and its logical parent route.
+    final shellCanPop = shellNavigatorKey.currentState?.canPop() ?? false;
+
     return PopScope(
-      // Android back closes the topmost overlay before leaving the page.
-      canPop: !(drawerOpen || novaOpen),
+      // Android back closes the topmost overlay, then pops the shell's own
+      // stack, before ever leaving the shell entirely.
+      canPop: !(drawerOpen || novaOpen || shellCanPop),
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (drawerOpen) {
           ref.read(shellUiProvider.notifier).closeDrawer();
         } else if (novaOpen) {
           ref.read(novaUiProvider.notifier).closeChat();
+        } else if (shellCanPop) {
+          shellNavigatorKey.currentState?.pop();
         }
       },
       child: Scaffold(

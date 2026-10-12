@@ -247,7 +247,13 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
                     border: Border.all(color: _focused ? AppColors.teal : t.line),
                   ),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    // Dashboard's `items-end` leaves its icon buttons flush to
+                    // the bottom and relies on the textarea's own `self-center`
+                    // to opt out — here the plain fixed-size icon buttons have
+                    // no such per-child override, so bottom-aligning the row
+                    // pins them to the bar's bottom edge once the field grows
+                    // past one line, instead of sitting centered in the bar.
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       _iconButton(
                         icon: PhosphorIconsRegular.paperclip,
@@ -351,7 +357,10 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
       child: SizedBox(
         width: 28,
         height: 28,
-        child: Icon(icon, size: 14.4, color: color),
+        // `grid place-items-center` on dashboard's own size-7 buttons.
+        // Icon is 1.5x the dashboard's 14.4 — the 28x28 button box is
+        // unchanged, just the glyph.
+        child: Center(child: Icon(icon, size: 21.6, color: color)),
       ),
     );
   }
@@ -373,7 +382,7 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
                 ? const []
                 : [cssShadow(AppColors.teal.withValues(alpha: 0.7), y: 3, blur: 10, spread: -3)],
           ),
-          child: Icon(icon, size: 14.4, color: Colors.white),
+          child: Icon(icon, size: 21.6, color: Colors.white),
         ),
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,6 +33,14 @@ import '../ui/screens/about/about_page.dart';
 import '../ui/screens/about/about_story_page.dart';
 import '../ui/screens/about/legal_doc_page.dart';
 import '../ui/screens/welcome/welcome_guide_page.dart';
+
+/// The Navigator go_router creates internally for the ShellRoute's own
+/// routes (/dashboard, /care, /care/book, lab/prescription detail, …) — every
+/// `context.push` inside the shell pushes onto THIS stack, separate from the
+/// outer root Navigator that merely holds the shell's own single page slot.
+/// AppShell needs this key to let that stack pop itself on Android back
+/// before the outer PopScope ever considers popping the shell itself.
+final shellNavigatorKey = GlobalKey<NavigatorState>();
 
 const _authPaths = {
   '/login',
@@ -137,6 +145,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // routed page swaps instantly. Nova is an overlay inside the frame, not a
       // route — it opens from the header button, the drawer and "Ask Nova" CTAs.
       ShellRoute(
+        navigatorKey: shellNavigatorKey,
         builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(

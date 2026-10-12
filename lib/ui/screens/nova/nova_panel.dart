@@ -87,6 +87,15 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
       if (prev != next && _timelineOpen) setState(() => _timelineOpen = false);
     });
 
+    // AppShell's own Scaffold deliberately sets resizeToAvoidBottomInset:false
+    // (the fixed header/tab bar handle their own insets), so nothing shrinks
+    // this panel for the keyboard automatically — without this, the keyboard
+    // just overlays straight over the composer at the bottom. Padding the
+    // whole column by the keyboard's height pushes header+thread+composer up
+    // so the composer always lands just above the keyboard, same as a normal
+    // resizeToAvoidBottomInset:true Scaffold would.
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+
     return MediaQuery.removePadding(
       context: context,
       removeTop: true,
@@ -94,8 +103,12 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
         color: t.card,
         child: Stack(
           children: [
-            Column(
-              children: [
+            AnimatedPadding(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(bottom: keyboardHeight),
+              child: Column(
+                children: [
                 _Header(
                   specialityName: specialityName(slug),
                   timelineOpen: _timelineOpen,
@@ -158,7 +171,8 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
                   ),
                 ),
                 const NovaComposer(),
-              ],
+                ],
+              ),
             ),
 
             // Care-journey drawer — a full takeover of the chat column, so only

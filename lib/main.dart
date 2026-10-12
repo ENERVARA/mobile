@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
@@ -47,6 +48,14 @@ Widget _buildErrorFallback(FlutterErrorDetails details) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorWidget.builder = _buildErrorFallback;
+
+  // Portrait only. The native manifest/plist settings cover the common case,
+  // but Android split-screen/freeform multi-window can still rotate around
+  // them — this is the cross-platform guarantee.
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
   try {
     // Run initializations with timeout to avoid hanging indefinitely on cold start
