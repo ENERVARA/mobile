@@ -51,6 +51,14 @@ const List<NavItem> kNavItems = [
     path: '/wellness',
   ),
   NavItem(
+    key: 'dietaryWellness',
+    label: 'Dietary Wellness',
+    shortLabel: 'Diet',
+    icon: PhosphorIconsRegular.forkKnife,
+    iconFill: PhosphorIconsFill.forkKnife,
+    path: '/nutrition/wellness',
+  ),
+  NavItem(
     key: 'timeline',
     label: 'Health Timeline',
     shortLabel: 'Timeline',

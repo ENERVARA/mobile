@@ -103,7 +103,8 @@ class MobileHeader extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Logo(size: 28),
+                // Bigger mark, same bar: 40px sits comfortably inside the 55px header.
+                const Logo(size: 40),
                 const SizedBox(width: 8),
                 Text.rich(
                   TextSpan(

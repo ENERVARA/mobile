@@ -21,6 +21,7 @@ import '../ui/screens/care/my_care_page.dart';
 import '../ui/screens/care/book_appointment_page.dart';
 import '../ui/screens/care/appointment_detail_page.dart';
 import '../ui/screens/wellness/wellness_page.dart';
+import '../ui/screens/dietary_wellness/dietary_wellness_page.dart';
 import '../ui/screens/health_records/health_records_page.dart';
 import '../ui/screens/health_records/health_timeline_page.dart';
 import '../ui/screens/reports/report_detail_page.dart';
@@ -183,6 +184,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/wellness',
             pageBuilder: (_, __) => _NoTransitionPage(child: const WellnessPage()),
           ),
+          GoRoute(
+            path: '/nutrition/wellness',
+            pageBuilder: (_, state) => _NoTransitionPage(
+              child: DietaryWellnessPage(initialTab: state.uri.queryParameters['tab']),
+            ),
+          ),
+          // Diet & Nutrition / Daily Log / Weekly Report were merged into the one
+          // Dietary Wellness page with tabs — the old paths keep working.
+          GoRoute(path: '/nutrition/diet', redirect: (_, __) => '/nutrition/wellness'),
+          GoRoute(path: '/nutrition/log', redirect: (_, __) => '/nutrition/wellness?tab=food'),
+          GoRoute(path: '/nutrition/report', redirect: (_, __) => '/nutrition/wellness?tab=report'),
           GoRoute(
             path: '/health-records',
             pageBuilder: (_, __) => _NoTransitionPage(child: const HealthRecordsPage()),
