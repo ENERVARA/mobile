@@ -9,6 +9,7 @@ import '../../../state/auth_provider.dart';
 import '../../../state/first_run_provider.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/logo.dart';
+import 'privacy_intro_sheet.dart';
 import 'welcome_illustrations.dart';
 
 class _Slide {
@@ -87,6 +88,28 @@ class WelcomeGuidePage extends ConsumerStatefulWidget {
 class _WelcomeGuidePageState extends ConsumerState<WelcomeGuidePage> {
   final _controller = PageController();
   int _index = 0;
+
+  bool _privacyShown = false;
+
+  /// First launch on this install: the Privacy Policy has to be agreed to
+  /// before anything else. Waits for the saved choice to load (so a returning
+  /// user is never flashed the sheet) and only ever opens it once per visit.
+  void _maybeShowPrivacy() {
+    if (!mounted || _privacyShown) return;
+    final state = ref.read(firstRunProvider);
+    if (!state.loaded) return;
+    _privacyShown = true;
+    if (!state.privacyAccepted) {
+      showPrivacyIntroSheet(context);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(firstRunProvider, (_, __) => _maybeShowPrivacy());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowPrivacy());
+  }
 
   @override
   void dispose() {

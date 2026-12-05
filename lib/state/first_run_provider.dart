@@ -7,16 +7,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FirstRunState {
   final bool loaded;
   final bool welcomeSeen;
-  const FirstRunState({this.loaded = false, this.welcomeSeen = false});
 
-  FirstRunState copyWith({bool? loaded, bool? welcomeSeen}) => FirstRunState(
-        loaded: loaded ?? this.loaded,
-        welcomeSeen: welcomeSeen ?? this.welcomeSeen,
-      );
+  /// The first-launch privacy sheet has been agreed to on this install.
+  final bool privacyAccepted;
+  const FirstRunState({
+    this.loaded = false,
+    this.welcomeSeen = false,
+    this.privacyAccepted = false,
+  });
+
+  FirstRunState copyWith({
+    bool? loaded,
+    bool? welcomeSeen,
+    bool? privacyAccepted,
+  }) => FirstRunState(
+    loaded: loaded ?? this.loaded,
+    welcomeSeen: welcomeSeen ?? this.welcomeSeen,
+    privacyAccepted: privacyAccepted ?? this.privacyAccepted,
+  );
 }
 
 final firstRunProvider =
-    StateNotifierProvider<FirstRunController, FirstRunState>((ref) => FirstRunController());
+    StateNotifierProvider<FirstRunController, FirstRunState>(
+      (ref) => FirstRunController(),
+    );
 
 class FirstRunController extends StateNotifier<FirstRunState> {
   FirstRunController() : super(const FirstRunState()) {
@@ -24,10 +38,22 @@ class FirstRunController extends StateNotifier<FirstRunState> {
   }
 
   static const _kWelcome = 'enervara_welcome_seen';
+  static const _kPrivacy = 'enervara_privacy_accepted_v1';
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    state = state.copyWith(loaded: true, welcomeSeen: prefs.getBool(_kWelcome) ?? false);
+    state = state.copyWith(
+      loaded: true,
+      welcomeSeen: prefs.getBool(_kWelcome) ?? false,
+      privacyAccepted: prefs.getBool(_kPrivacy) ?? false,
+    );
+  }
+
+  /// The patient agreed to the Privacy Policy on first launch — never ask again.
+  Future<void> acceptPrivacy() async {
+    state = state.copyWith(privacyAccepted: true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kPrivacy, true);
   }
 
   /// Mark the feature-tour as seen (so it never shows again on this install).

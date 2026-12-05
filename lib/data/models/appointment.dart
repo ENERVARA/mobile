@@ -248,6 +248,36 @@ class FollowUp {
       );
 }
 
+/// A notification about an appointment (`GET /v1/appointments/notifications`).
+class AppointmentNotification {
+  final String id;
+  final String appointmentId;
+  final String kind;
+  final String message;
+  final String? readAt;
+  final String createdAt;
+
+  const AppointmentNotification({
+    required this.id,
+    required this.appointmentId,
+    required this.kind,
+    required this.message,
+    this.readAt,
+    required this.createdAt,
+  });
+
+  bool get isUnread => readAt == null;
+
+  factory AppointmentNotification.fromJson(Map<String, dynamic> j) => AppointmentNotification(
+        id: (j['id'] ?? '').toString(),
+        appointmentId: (j['appointmentId'] ?? '').toString(),
+        kind: (j['kind'] ?? '').toString(),
+        message: (j['message'] ?? '').toString(),
+        readAt: _s(j['readAt']),
+        createdAt: (j['createdAt'] ?? '').toString(),
+      );
+}
+
 class AppointmentsList {
   final List<Appointment> upcoming;
   final List<Appointment> past;

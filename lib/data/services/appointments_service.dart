@@ -106,6 +106,43 @@ class AppointmentsService {
     );
   }
 
+  /// Moves an appointment to a new time (only while it is still changeable).
+  Future<Appointment> reschedule(String id, String scheduledAt) async {
+    final res = await dio.post('$_base/$id/reschedule', data: {'scheduledAt': scheduledAt});
+    return Appointment.fromJson(
+      Map<String, dynamic>.from((res.data as Map)['appointment'] as Map),
+    );
+  }
+
+  /// What the patient has been asked to share (or chosen not to) for one
+  /// appointment — pointers plus a decision, never the clinical content.
+  Future<List<ContextItem>> listContext(String id) async {
+    final res = await dio.get('$_base/$id/context');
+    final list = res.data is Map ? res.data['context'] : null;
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((c) => ContextItem.fromJson(Map<String, dynamic>.from(c)))
+        .toList();
+  }
+
+  Future<List<AppointmentNotification>> listNotifications() async {
+    final res = await dio.get('$_base/notifications');
+    final list = res.data is Map ? res.data['notifications'] : null;
+    if (list is! List) return const [];
+    return list
+        .whereType<Map>()
+        .map((n) => AppointmentNotification.fromJson(Map<String, dynamic>.from(n)))
+        .toList();
+  }
+
+  /// Links a record a provider created before this account existed.
+  Future<({bool claimed, String patientId})> claimRecord(String token) async {
+    final res = await dio.post('$_base/claim', data: {'token': token});
+    final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+    return (claimed: data['claimed'] == true, patientId: (data['patientId'] ?? '').toString());
+  }
+
   Future<ContextItem> decideContext(String appointmentId, String itemId, String decision) async {
     final res = await dio.post(
       '$_base/$appointmentId/context/$itemId',

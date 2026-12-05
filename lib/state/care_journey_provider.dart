@@ -16,9 +16,16 @@ final currentCareJourneyProvider = Provider<CareJourney>((ref) {
   );
   final hasMessages = ref.watch(chatProvider.select((s) => s.messages.isNotEmpty));
 
+  // Prefer the standardised complaint label (e.g. "Fever") over the raw title:
+  // the title is free-form (and user-renamable), complaintSummary is the one
+  // canonical label shared with the Health Timeline. Falls back to the title
+  // until the backend has derived a label for this conversation.
+  final summary = conversation?.complaintSummary;
+  final complaintText = (summary != null && summary.isNotEmpty) ? summary : conversation?.title;
+
   return reported ??
       initialCareJourney(
-        hasMessages && conversation != null && conversation.title.isNotEmpty ? conversation.title : null,
+        hasMessages && complaintText != null && complaintText.isNotEmpty ? complaintText : null,
         conversation?.createdAt,
       );
 });

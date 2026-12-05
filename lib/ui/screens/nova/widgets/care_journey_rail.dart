@@ -22,14 +22,18 @@ class CareJourneyRail extends StatefulWidget {
   State<CareJourneyRail> createState() => _CareJourneyRailState();
 }
 
-class _CareJourneyRailState extends State<CareJourneyRail> with SingleTickerProviderStateMixin {
+class _CareJourneyRailState extends State<CareJourneyRail>
+    with SingleTickerProviderStateMixin {
   // `journeyGlow` / `journeyNodeGlow`: 2.4s, ease-in-out, infinite — a soft
   // halo that swells and recedes.
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
   )..repeat(reverse: true);
-  late final Animation<double> _glow = CurvedAnimation(parent: _c, curve: Curves.easeInOut);
+  late final Animation<double> _glow = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeInOut,
+  );
 
   @override
   void dispose() {
@@ -41,7 +45,9 @@ class _CareJourneyRailState extends State<CareJourneyRail> with SingleTickerProv
   Widget build(BuildContext context) {
     final t = context.tokens;
     final stages = widget.journey.stages;
-    final doneCount = stages.where((s) => s.status == JourneyStageStatus.done).length;
+    final doneCount = stages
+        .where((s) => s.status == JourneyStageStatus.done)
+        .length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,14 +60,22 @@ class _CareJourneyRailState extends State<CareJourneyRail> with SingleTickerProv
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                'YOUR CARE JOURNEY',
-                style: TextStyle(
-                  fontSize: 11.52,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0368,
-                  height: 1.5,
-                  color: t.ink2,
+              // `gap-3` on the web: the label gives way before the count does.
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Text(
+                    'YOUR CARE JOURNEY',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.52,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0368,
+                      height: 1.5,
+                      color: t.ink2,
+                    ),
+                  ),
                 ),
               ),
               Text(
@@ -77,7 +91,11 @@ class _CareJourneyRailState extends State<CareJourneyRail> with SingleTickerProv
           ),
         ),
         for (var i = 0; i < stages.length; i++)
-          _StageRow(stage: stages[i], last: i == stages.length - 1, glow: _glow),
+          _StageRow(
+            stage: stages[i],
+            last: i == stages.length - 1,
+            glow: _glow,
+          ),
       ],
     );
   }
@@ -87,7 +105,11 @@ class _StageRow extends StatelessWidget {
   final JourneyStage stage;
   final bool last;
   final Animation<double> glow;
-  const _StageRow({required this.stage, required this.last, required this.glow});
+  const _StageRow({
+    required this.stage,
+    required this.last,
+    required this.glow,
+  });
 
   static const _duration = Duration(milliseconds: 500);
 
@@ -117,8 +139,8 @@ class _StageRow extends StatelessWidget {
             color: done
                 ? (dark ? const Color(0xFF123A36) : const Color(0xFFDFF5F2))
                 : active
-                    ? AppColors.teal
-                    : t.soft,
+                ? AppColors.teal
+                : t.soft,
             border: pending ? Border.all(color: t.line) : null,
             boxShadow: active
                 ? [
@@ -135,7 +157,9 @@ class _StageRow extends StatelessWidget {
                 : const [],
           ),
           child: Icon(
-            done ? PhosphorIconsBold.check : (pending ? meta.icon : meta.iconBold),
+            done
+                ? PhosphorIconsBold.check
+                : (pending ? meta.icon : meta.iconBold),
             size: 15.2,
             color: done ? AppColors.teal : (active ? Colors.white : t.ink3),
           ),
@@ -212,7 +236,11 @@ class _StageRow extends StatelessWidget {
                 )
               : Text(
                   meta.placeholder,
-                  style: TextStyle(fontSize: 12.48, height: 1.375, color: t.ink3),
+                  style: TextStyle(
+                    fontSize: 12.48,
+                    height: 1.375,
+                    color: t.ink3,
+                  ),
                 ),
         ),
       ],
@@ -241,10 +269,17 @@ class _StageRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: t.card,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: active ? AppColors.teal : AppColors.teal.withValues(alpha: 0.55)),
+              border: Border.all(
+                color: active
+                    ? AppColors.teal
+                    : AppColors.teal.withValues(alpha: 0.55),
+              ),
               boxShadow: active
                   ? [
-                      cssShadow(AppColors.teal.withValues(alpha: _lerp(.35, .55, g)), spread: 1),
+                      cssShadow(
+                        AppColors.teal.withValues(alpha: _lerp(.35, .55, g)),
+                        spread: 1,
+                      ),
                       cssShadow(
                         AppColors.teal.withValues(alpha: _lerp(.35, .5, g)),
                         blur: _lerp(10, 16, g),
@@ -310,7 +345,8 @@ class _InProgressPill extends StatefulWidget {
   State<_InProgressPill> createState() => _InProgressPillState();
 }
 
-class _InProgressPillState extends State<_InProgressPill> with SingleTickerProviderStateMixin {
+class _InProgressPillState extends State<_InProgressPill>
+    with SingleTickerProviderStateMixin {
   // Tailwind `pulse`: 2s cubic-bezier(.4,0,.6,1) infinite, opacity 1 → .5 → 1.
   late final AnimationController _c = AnimationController(
     vsync: this,
@@ -337,11 +373,15 @@ class _InProgressPillState extends State<_InProgressPill> with SingleTickerProvi
           AnimatedBuilder(
             animation: _c,
             builder: (context, _) => Opacity(
-              opacity: 1 - 0.5 * const Cubic(0.4, 0, 0.6, 1).transform(_c.value),
+              opacity:
+                  1 - 0.5 * const Cubic(0.4, 0, 0.6, 1).transform(_c.value),
               child: Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(color: AppColors.teal, shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: AppColors.teal,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           ),

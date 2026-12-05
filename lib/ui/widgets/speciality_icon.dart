@@ -40,6 +40,8 @@ class SpecialityIcon extends StatelessWidget {
           return PhosphorIconsFill.sunHorizon;
         case 'Ear':
           return PhosphorIconsFill.ear;
+        case 'Eye':
+          return PhosphorIconsFill.eye;
         case 'Wind':
           return PhosphorIconsFill.wind;
         case 'Bone':
@@ -63,6 +65,8 @@ class SpecialityIcon extends StatelessWidget {
         return PhosphorIconsDuotone.sunHorizon;
       case 'Ear':
         return PhosphorIconsDuotone.ear;
+      case 'Eye':
+        return PhosphorIconsDuotone.eye;
       case 'Wind':
         return PhosphorIconsDuotone.wind;
       case 'Bone':

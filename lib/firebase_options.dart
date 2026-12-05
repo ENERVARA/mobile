@@ -55,34 +55,33 @@ class DefaultFirebaseOptions {
   // Web app → the `firebaseConfig` object shown there maps 1:1 to these fields)
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDUQZMRNsZz6kJq8SiN9nz1NXeQNrxwCh0',
-    appId: '1:585113598278:web:346f863d387e56aa964d47',
-    messagingSenderId: '585113598278',
-    projectId: 'health-81575',
-    authDomain: 'health-81575.firebaseapp.com',
-    storageBucket: 'health-81575.firebasestorage.app',
-    measurementId: 'G-WZYC1QHNVG',
+    apiKey: 'AIzaSyB-QQP09YDZn77lEoPkG0eRqYwpH_WqNsY',
+    appId: '1:832377947105:web:ef495d5f75d7c49b0208a0',
+    messagingSenderId: '832377947105',
+    projectId: 'bustling-icon-484916-e1',
+    authDomain: 'bustling-icon-484916-e1.firebaseapp.com',
+    storageBucket: 'bustling-icon-484916-e1.firebasestorage.app',
+    measurementId: 'G-YCF9BKQT5K',
   );
   // ── Android ── (from google-services.json, once added at
   // android/app/google-services.json — see FIREBASE_SETUP.md)
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCGTRcaj2WzMy3U1xIbhWSt_lZ5stHQ4Rg',
-    appId: '1:585113598278:android:3b811048248f103e964d47',
-    messagingSenderId: '585113598278',
-    projectId: 'health-81575',
-    storageBucket: 'health-81575.firebasestorage.app',
+    apiKey: 'AIzaSyD_ezPYRRQvBa03PjlV_I4-264iz0czV4M',
+    appId: '1:832377947105:android:bcdcbcffa44c0c3a0208a0',
+    messagingSenderId: '832377947105',
+    projectId: 'bustling-icon-484916-e1',
+    storageBucket: 'bustling-icon-484916-e1.firebasestorage.app',
   );
   // ── iOS ── (from GoogleService-Info.plist, once added at
   // ios/Runner/GoogleService-Info.plist — see FIREBASE_SETUP.md)
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBh9rqs0XC7dKiHmxrfrW7lsxSRC3T0rfA',
-    appId: '1:585113598278:ios:916d18277939f4a8964d47',
-    messagingSenderId: '585113598278',
-    projectId: 'health-81575',
-    storageBucket: 'health-81575.firebasestorage.app',
-    iosClientId: '585113598278-origfmhbm0kqvegfmkgotmvhlsfapivn.apps.googleusercontent.com',
-    iosBundleId: 'com.enervara.enervara',
+    apiKey: 'AIzaSyCySGUFfSOP2lOJbAM4S5gt9EoJtgJReAQ',
+    appId: '1:832377947105:ios:c84524eff3b94a540208a0',
+    messagingSenderId: '832377947105',
+    projectId: 'bustling-icon-484916-e1',
+    storageBucket: 'bustling-icon-484916-e1.firebasestorage.app',
+    iosBundleId: 'com.enervara.app',
   );
 }

@@ -9,6 +9,12 @@ class ChatConversation {
   final String createdAt;
   final bool blocksEnabled;
 
+  /// Authoritative gate for the attach/image button — independent of
+  /// [blocksEnabled]; true for every GM-backed speciality except
+  /// gastroenterology (its own non-GM backend has no `/chat/image` route).
+  /// Absent means false, as on the web.
+  final bool imageUploadEnabled;
+
   /// Latest known care-journey stage, when the backend includes it on the
   /// conversations LIST endpoint. Absent/null means unknown — treated as still
   /// active, never hidden as "previous".
@@ -31,6 +37,7 @@ class ChatConversation {
     required this.lastMessageAt,
     required this.createdAt,
     required this.blocksEnabled,
+    this.imageUploadEnabled = false,
     this.currentStage,
     this.mode = 'agent',
     this.complaintSummary,
@@ -51,6 +58,7 @@ class ChatConversation {
           (json['lastMessageAt'] ?? json['createdAt'] ?? '') as String,
       createdAt: (json['createdAt'] ?? '') as String,
       blocksEnabled: json['blocksEnabled'] == true,
+      imageUploadEnabled: json['imageUploadEnabled'] == true,
       currentStage: opt(json['currentStage']),
       mode: json['mode'] == 'offline' ? 'offline' : 'agent',
       complaintSummary: opt(json['complaintSummary']),
@@ -66,6 +74,7 @@ class ChatConversation {
       lastMessageAt: lastMessageAt ?? this.lastMessageAt,
       createdAt: createdAt,
       blocksEnabled: blocksEnabled,
+      imageUploadEnabled: imageUploadEnabled,
       currentStage: currentStage,
       mode: mode,
       complaintSummary: complaintSummary,
@@ -75,6 +84,40 @@ class ChatConversation {
   /// A conversation counts as "active" care unless the backend has explicitly
   /// said otherwise (`currentStage == 'resolved'`). Mirrors `isActiveCare`.
   bool get isActiveCare => currentStage != 'resolved';
+}
+
+// ─── Cross-speciality suggestion ─────────────────────────────────────────────
+
+/// "A different speciality may suit this better" — arrives on a turn's `done`
+/// payload as `suggested_specialty`. The server has already validated it
+/// (high confidence, differs from the current speciality, enabled). Ported from
+/// `SpecialtySuggestion` in `useChatStream.ts`.
+class SpecialtySuggestion {
+  final String slug;
+  final double confidence;
+  final String reasonCode;
+  final String displayMessage;
+
+  const SpecialtySuggestion({
+    required this.slug,
+    required this.confidence,
+    required this.reasonCode,
+    required this.displayMessage,
+  });
+
+  /// Null for anything that isn't a usable suggestion (no slug to switch to).
+  static SpecialtySuggestion? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final slug = raw['slug'];
+    if (slug is! String || slug.isEmpty) return null;
+    final confidence = raw['confidence'];
+    return SpecialtySuggestion(
+      slug: slug,
+      confidence: confidence is num ? confidence.toDouble() : 0,
+      reasonCode: (raw['reasonCode'] ?? '').toString(),
+      displayMessage: (raw['displayMessage'] ?? '').toString(),
+    );
+  }
 }
 
 // ─── Structured response blocks (general-medicine only) ──────────────────────

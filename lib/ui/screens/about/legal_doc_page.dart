@@ -36,14 +36,17 @@ class LegalDocPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(doc.version, style: TextStyle(fontSize: 12.5, color: t.ink3)),
+                  Text(
+                    doc.version,
+                    style: TextStyle(fontSize: 12.5, color: t.ink3),
+                  ),
                   const SizedBox(height: 22),
                   for (var s = 0; s < doc.sections.length; s++) ...[
-                    _SectionCard(index: s + 1, section: doc.sections[s]),
+                    LegalSectionCard(index: s + 1, section: doc.sections[s]),
                     const SizedBox(height: 12),
                   ],
                   const SizedBox(height: 12),
-                  const CompanyFootnote(kCompanyAddress),
+                  CompanyFootnote(doc.address),
                 ],
               ),
             ),
@@ -54,10 +57,16 @@ class LegalDocPage extends StatelessWidget {
   }
 }
 
-class _SectionCard extends StatelessWidget {
+/// One numbered section of a legal document, as a card. Shared by the About
+/// legal pages and the first-launch privacy sheet so they read identically.
+class LegalSectionCard extends StatelessWidget {
   final int index;
   final LegalSection section;
-  const _SectionCard({required this.index, required this.section});
+  const LegalSectionCard({
+    super.key,
+    required this.index,
+    required this.section,
+  });
 
   @override
   Widget build(BuildContext context) {

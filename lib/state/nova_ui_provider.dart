@@ -100,6 +100,15 @@ class NovaUiController extends StateNotifier<NovaUiState> {
     if (state.open) _prepare(_resolveSlug());
   }
 
+  /// Point the panel at [slug] without touching the active conversation — used
+  /// when a speciality suggestion has just created that speciality's thread, so
+  /// unlike [focusSpeciality] it must NOT re-run the conversation setup (which
+  /// would clear it).
+  void switchSpeciality(String slug) {
+    final next = isSpecialityEnabled(slug) ? slug : null;
+    state = state.copyWith(specialitySlug: next, clearSlug: next == null);
+  }
+
   /// Generic entry point (header Nova button, drawer orb) — always starts in
   /// general medicine, regardless of whatever speciality was last focused by
   /// browsing a speciality detail page.

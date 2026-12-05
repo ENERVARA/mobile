@@ -1,4 +1,4 @@
-package com.enervara.enervara
+package com.enervara.app
 
 import io.flutter.embedding.android.FlutterActivity
 

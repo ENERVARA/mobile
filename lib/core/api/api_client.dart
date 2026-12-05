@@ -80,7 +80,9 @@ class ApiClient {
           final isPreSessionErr = _preSessionPaths.any(errPath.contains);
           final isHandledLoginErr =
               errPath.contains('/auth/login') && (status == 400 || status == 401 || status == 404);
-          if (err.type != DioExceptionType.cancel &&
+          final silent = err.requestOptions.extra['silent'] == true;
+          if (!silent &&
+              err.type != DioExceptionType.cancel &&
               status != null &&
               !isHandledLoginErr &&
               (status != 401 || isPreSessionErr)) {

@@ -29,6 +29,7 @@ const List<Speciality> kSpecialities = [
       'Urinalysis',
       'Liver Function Test',
     ],
+    assistantName: 'Dr. Nova',
   ),
   Speciality(
     id: 'spec-10',
@@ -84,6 +85,7 @@ const List<Speciality> kSpecialities = [
       'Cardiac CT',
       'Lipid Panel',
     ],
+    assistantName: 'Dr. Pulse',
   ),
   Speciality(
     id: 'spec-4',
@@ -111,6 +113,7 @@ const List<Speciality> kSpecialities = [
       'Allergy Panel',
       'Skin Culture',
     ],
+    assistantName: 'Dr. Derma',
   ),
   Speciality(
     id: 'spec-11',
@@ -138,6 +141,35 @@ const List<Speciality> kSpecialities = [
       'CT Sinus',
       'Allergy Panel',
     ],
+    assistantName: 'Dr. Echo',
+  ),
+  Speciality(
+    id: 'spec-12',
+    slug: 'ophthalmology',
+    name: 'Ophthalmology',
+    icon: 'Eye',
+    description:
+        'Comprehensive eye and vision care. Our ophthalmologists diagnose and treat conditions of the eye, from refractive errors and cataracts to glaucoma and retinal disease.',
+    shortDescription: 'Eye and vision health',
+    color: '#1CADE4',
+    availableDoctors: 7,
+    commonConditions: [
+      'Blurry Vision',
+      'Cataracts',
+      'Glaucoma',
+      'Dry Eyes',
+      'Conjunctivitis',
+      'Diabetic Retinopathy',
+    ],
+    availableTests: [
+      'Visual Acuity Test',
+      'Tonometry',
+      'Fundus Exam',
+      'OCT Scan',
+      'Slit Lamp Exam',
+      'Visual Field Test',
+    ],
+    assistantName: 'Dr. Iris',
   ),
   Speciality(
     id: 'spec-2',
@@ -165,6 +197,7 @@ const List<Speciality> kSpecialities = [
       'Bronchoscopy',
       'Arterial Blood Gas',
     ],
+    assistantName: 'Dr. Aero',
   ),
   Speciality(
     id: 'spec-5',
@@ -192,6 +225,7 @@ const List<Speciality> kSpecialities = [
       'Joint Aspiration',
       'Nerve Conduction Study',
     ],
+    assistantName: 'Dr. Ortho',
   ),
   Speciality(
     id: 'spec-6',
@@ -212,6 +246,7 @@ const List<Speciality> kSpecialities = [
       'Sleep Study',
       'Behavioral Analysis',
     ],
+    assistantName: 'Dr. Mira',
   ),
   Speciality(
     id: 'spec-7',
@@ -232,6 +267,7 @@ const List<Speciality> kSpecialities = [
       'Blood Tests',
       'Allergy Testing',
     ],
+    assistantName: 'Dr. Bud',
   ),
   Speciality(
     id: 'spec-8',
@@ -252,6 +288,7 @@ const List<Speciality> kSpecialities = [
       'Stroke Recovery',
     ],
     availableTests: ['EEG', 'MRI Brain', 'CT Scan', 'Nerve Conduction Study', 'EMG', 'Lumbar Puncture'],
+    assistantName: 'Dr. Volt',
   ),
   Speciality(
     id: 'spec-9',
@@ -279,13 +316,14 @@ const List<Speciality> kSpecialities = [
       'Sleep & Stress Audit',
       'Mindfulness Evaluation',
     ],
+    assistantName: 'Dr. Sage',
   ),
 ];
 
 /// Only these specialities are fully built out for the early-access rollout —
 /// every other speciality shows as "Coming soon" until it's enabled here.
 /// Mirrors the web's `ENABLED_SPECIALITY_SLUGS` (`src/constants/specialities.ts`):
-/// general-medicine, gastroenterology, cardiology, dermatology, ent.
+/// general-medicine, gastroenterology, cardiology, dermatology, ent, ophthalmology.
 ///
 /// NOTE: this flag only controls the mobile UI. For chat to actually work
 /// end-to-end for a newly-enabled speciality, the Railway backend also needs
@@ -298,6 +336,7 @@ const Set<String> kEnabledSpecialitySlugs = {
   'cardiology',
   'dermatology',
   'ent',
+  'ophthalmology',
 };
 
 const String kDefaultSpecialitySlug = 'general-medicine';
@@ -325,4 +364,13 @@ String specialityName(String? slug) {
 String specialityIcon(String? slug) {
   final target = isSpecialityEnabled(slug) ? slug : kDefaultSpecialitySlug;
   return specialityBySlug(target)?.icon ?? 'Stethoscope';
+}
+
+/// The doctor-style name the assistant answers under for a speciality (e.g.
+/// "Dr. Pulse" for cardiology), resolved like [specialityName] — unknown /
+/// not-yet-enabled slugs fall back to the default speciality. Never a generic
+/// "Nova". Mirrors `getAssistantName`.
+String specialityAssistantName(String? slug) {
+  final target = isSpecialityEnabled(slug) ? slug : kDefaultSpecialitySlug;
+  return specialityBySlug(target)?.assistantName ?? 'Dr. Nova';
 }

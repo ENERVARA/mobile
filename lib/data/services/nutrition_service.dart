@@ -53,6 +53,19 @@ class NutritionService {
     return _list(res.data).map(FoodItem.fromJson).toList();
   }
 
+  /// The foods the patient logged most recently, for one-tap re-logging.
+  Future<List<({String foodId, String foodName, String quantityType, String quantityValue})>> fetchRecentFoods() async {
+    final res = await dio.get('$_base/foods/recent');
+    return _list(res.data)
+        .map((d) => (
+              foodId: (d['food_id'] ?? '').toString(),
+              foodName: (d['food_name'] ?? '').toString(),
+              quantityType: (d['quantity_type'] ?? '').toString(),
+              quantityValue: (d['quantity_value'] ?? '').toString(),
+            ))
+        .toList();
+  }
+
   Future<List<WorkoutItem>> searchExercises(String q, [String? category]) async {
     if (q.trim().isEmpty) return const [];
     final res = await dio.get(

@@ -20,6 +20,7 @@ import 'widgets/message_list.dart';
 import 'widgets/nova_composer.dart';
 import 'widgets/nova_leaf_tree.dart';
 import 'widgets/soap_note_panel.dart';
+import 'widgets/specialty_suggestion_widget.dart';
 
 // A swipe shorter than this (px) or more vertical than horizontal is a scroll,
 // not a gesture — ignored so scrolling the thread never flips the drawer.
@@ -74,6 +75,8 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
     final firstName = ref.watch(authProvider.select((s) => s.user?.firstName));
     final userInitial = ref.watch(authProvider.select((s) => s.user?.initial)) ?? 'U';
     final soapStatus = ref.watch(chatProvider.select((s) => s.soap.status));
+    final suggestionState = ref.watch(chatProvider.select((s) => s.suggestionState));
+    final sending = ref.watch(novaUiProvider.select((s) => s.sending));
     final activeId = ref.watch(chatProvider.select((s) => s.activeConversationId));
     final showDoctorSummary = ref.watch(
       chatProvider.select((s) => s.activeConversationId != null && s.doctorSummaryReady[s.activeConversationId] == true),
@@ -110,6 +113,7 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
               child: Column(
                 children: [
                 _Header(
+                  assistantName: specialityAssistantName(slug),
                   specialityName: specialityName(slug),
                   timelineOpen: _timelineOpen,
                   onToggleTimeline: () => setState(() => _timelineOpen = !_timelineOpen),
@@ -170,6 +174,15 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
                     ),
                   ),
                 ),
+                if (!suggestionState.dismissed && suggestionState.suggestion != null)
+                  SpecialtySuggestionWidget(
+                    suggestion: suggestionState.suggestion!,
+                    loading: sending,
+                    onSwitch: () => ref
+                        .read(chatProvider.notifier)
+                        .applySuggestion(ref.read(novaUiProvider.notifier).switchSpeciality),
+                    onDismiss: () => ref.read(chatProvider.notifier).dismissSuggestion(),
+                  ),
                 const NovaComposer(),
                 ],
               ),
@@ -239,11 +252,13 @@ class _NovaPanelState extends ConsumerState<NovaPanel> {
 }
 
 class _Header extends StatelessWidget {
+  final String assistantName;
   final String specialityName;
   final bool timelineOpen;
   final VoidCallback onToggleTimeline;
   final VoidCallback onClose;
   const _Header({
+    required this.assistantName,
     required this.specialityName,
     required this.timelineOpen,
     required this.onToggleTimeline,
@@ -286,7 +301,9 @@ class _Header extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Nova',
+                        assistantName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 15.2, fontWeight: FontWeight.w700, height: 1.25, color: t.ink),
                       ),
                       Text(

@@ -140,17 +140,23 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
     final hasImage = _imagePath != null;
     final voice = ref.watch(voiceProvider);
 
-    // Image/blocks capability must reflect the ACTUAL target conversation,
-    // not just the focused speciality. Mirrors ChatPanel.tsx's `blocksEnabled`.
+    // Image-upload capability must reflect the ACTUAL target conversation, not
+    // just the focused speciality: with a conversation active, gate on ITS
+    // server-computed `imageUploadEnabled` (false if it can't be resolved yet);
+    // before one exists, fall back to the resolved speciality's own capability
+    // (every speciality but gastroenterology). Mirrors ChatPanel.tsx.
     final novaState = ref.watch(novaUiProvider);
     final activeId = chat.activeConversationId;
     final activeMatches = chat.conversations.where((c) => c.id == activeId);
     final resolvedSlug = isSpecialityEnabled(novaState.specialitySlug)
         ? novaState.specialitySlug!
         : kDefaultSpecialitySlug;
-    final blocksEnabled = activeId != null
-        ? (activeMatches.isEmpty ? false : activeMatches.first.blocksEnabled)
-        : resolvedSlug == kDefaultSpecialitySlug;
+    final imageUploadEnabled = activeId != null
+        ? (activeMatches.isEmpty ? false : activeMatches.first.imageUploadEnabled)
+        : resolvedSlug != 'gastroenterology';
+    // Every speciality answers under its own doctor-style name, never a
+    // generic "Nova".
+    final assistantName = specialityAssistantName(resolvedSlug);
 
     ref.listen<String?>(novaUiProvider.select((s) => s.pendingDraft), (_, draft) {
       if (draft != null) _takeDraft();
@@ -257,8 +263,8 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
                     children: [
                       _iconButton(
                         icon: PhosphorIconsRegular.paperclip,
-                        color: blocksEnabled ? t.ink2 : t.ink3,
-                        onTap: blocksEnabled ? _pick : null,
+                        color: imageUploadEnabled ? t.ink2 : t.ink3,
+                        onTap: imageUploadEnabled ? _pick : null,
                       ),
                       Expanded(
                         child: Padding(
@@ -280,7 +286,7 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
                               border: InputBorder.none,
                               hintText: hasImage
                                   ? 'Add a caption (optional)…'
-                                  : 'Ask Nova anything…',
+                                  : 'Ask $assistantName anything…',
                               hintStyle: TextStyle(
                                 fontSize: 13.76,
                                 color: t.ink3,
@@ -315,7 +321,7 @@ class _NovaComposerState extends ConsumerState<NovaComposer> {
               const SizedBox(height: 7),
               Text.rich(
                 TextSpan(
-                  text: 'Nova can make mistakes. Check important information.',
+                  text: '$assistantName can make mistakes. Check important information.',
                   children: [
                     const TextSpan(text: ' · '),
                     WidgetSpan(

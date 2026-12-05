@@ -25,6 +25,14 @@ class SoapUiState {
   const SoapUiState({this.status = SoapStatus.idle, this.note, this.error});
 }
 
+/// Cross-speciality navigation suggestion for the last message, and whether the
+/// patient has dismissed it.
+class SuggestionState {
+  final SpecialtySuggestion? suggestion;
+  final bool dismissed;
+  const SuggestionState({this.suggestion, this.dismissed = false});
+}
+
 class ChatState {
   final List<ChatConversation> conversations;
   final List<ChatConversation> recentConversations;
@@ -47,6 +55,8 @@ class ChatState {
   final Map<String, CareJourney> journeys;
   // SOAP-note generation/presentation for the active conversation.
   final SoapUiState soap;
+  // Cross-speciality suggestion (if any) from the last message.
+  final SuggestionState suggestionState;
 
   const ChatState({
     this.conversations = const [],
@@ -65,6 +75,7 @@ class ChatState {
     this.doctorSummaryReady = const {},
     this.journeys = const {},
     this.soap = const SoapUiState(),
+    this.suggestionState = const SuggestionState(),
   });
 
   ChatState copyWith({
@@ -87,6 +98,7 @@ class ChatState {
     Map<String, bool>? doctorSummaryReady,
     Map<String, CareJourney>? journeys,
     SoapUiState? soap,
+    SuggestionState? suggestionState,
   }) {
     return ChatState(
       conversations: conversations ?? this.conversations,
@@ -109,6 +121,7 @@ class ChatState {
       doctorSummaryReady: doctorSummaryReady ?? this.doctorSummaryReady,
       journeys: journeys ?? this.journeys,
       soap: soap ?? this.soap,
+      suggestionState: suggestionState ?? this.suggestionState,
     );
   }
 }
@@ -168,6 +181,8 @@ class ChatController extends StateNotifier<ChatState> {
       streamingBlocks: const [],
       clearStreamError: true,
       soap: const SoapUiState(),
+      // A suggestion belongs to the thread it arrived in.
+      suggestionState: const SuggestionState(),
     );
     try {
       final res = await _service.getConversation(id);
@@ -249,6 +264,11 @@ class ChatController extends StateNotifier<ChatState> {
                 conversationId: true,
               },
             );
+          }
+          // Cross-speciality suggestion, when the upstream offers one.
+          final suggestion = SpecialtySuggestion.tryParse(payload['suggested_specialty']);
+          if (suggestion != null) {
+            state = state.copyWith(suggestionState: SuggestionState(suggestion: suggestion));
           }
         },
         onError: (message) {
@@ -435,6 +455,7 @@ class ChatController extends StateNotifier<ChatState> {
       isStreaming: false,
       clearStreamError: true,
       soap: const SoapUiState(),
+      suggestionState: const SuggestionState(),
     );
   }
 
@@ -462,6 +483,26 @@ class ChatController extends StateNotifier<ChatState> {
 
   /// Close the SOAP note overlay and return to the chat.
   void closeSoap() => state = state.copyWith(soap: const SoapUiState());
+
+  /// Dismiss the current speciality suggestion ("Continue here").
+  void dismissSuggestion() {
+    final cur = state.suggestionState;
+    state = state.copyWith(suggestionState: SuggestionState(suggestion: cur.suggestion, dismissed: true));
+  }
+
+  /// Accept the suggestion: open a fresh conversation under the suggested
+  /// speciality, let the caller point the UI at it, and clear the suggestion.
+  Future<void> applySuggestion(void Function(String slug) onSpecialitySwitch) async {
+    final suggestion = state.suggestionState.suggestion;
+    if (suggestion == null) return;
+    try {
+      await createConversation(suggestion.slug);
+      onSpecialitySwitch(suggestion.slug);
+      state = state.copyWith(suggestionState: const SuggestionState());
+    } catch (_) {
+      /* the API client already surfaced the error */
+    }
+  }
 
   static String _errorMessage(Object e) {
     if (e is DioException) {

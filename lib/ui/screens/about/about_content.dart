@@ -41,10 +41,16 @@ class LegalDoc {
   final String title;
   final String version;
   final List<LegalSection> sections;
+
+  /// The registered address printed under the document. Each document carries
+  /// the exact wording of its own contact block, so the page footnote and the
+  /// "Contact" card can never disagree.
+  final String address;
   const LegalDoc({
     required this.title,
     required this.version,
     required this.sections,
+    this.address = kCompanyAddress,
   });
 }
 
@@ -53,6 +59,15 @@ class LegalDoc {
 const kCompanyAddress =
     'Zarivenistra Technologies Private Limited — Plot No 18/2, Sector III, '
     'Huda Techno Enclave, Opp to IKEA, Hitech City, Hyderabad - 500081';
+
+/// Registered address as printed in the current Privacy Policy and Terms of
+/// Service (they differ only in how the PIN code is written).
+const kPrivacyAddress =
+    'Zarivenistra Technologies LLP — Innov8, Vasavi Shalom, Sky City, T-1, '
+    '701 to 710, Madhapur, Shaikpet, Hyderabad, Telangana 500081';
+const kTermsAddress =
+    'Zarivenistra Technologies LLP — Innov8, Vasavi Shalom, Sky City, T-1, '
+    '701 to 710, Madhapur, Shaikpet, Hyderabad, Telangana – 500081, India';
 
 const kFounderEmail = 'srivathsa@enervara.com';
 const queryEmail = 'grievances@enervara.com';
@@ -146,9 +161,10 @@ const kFounderPhoto = 'assets/images/founder.jpg';
 const kPrivacyPolicy = LegalDoc(
   title: 'Privacy Policy',
   version: 'Version 1',
+  address: kPrivacyAddress,
   sections: [
     LegalSection('Introduction', [
-      Para('Enervara ("we", "our", or "us") is committed to protecting your '
+      Para('Zarivenistra Technologies LLP ("we", "our", or "us") is committed to protecting your '
           'privacy and ensuring the responsible use of your personal data.'),
       Para('This Privacy Policy explains how we collect, use, and safeguard '
           'your information when you use our platform.'),
@@ -266,8 +282,8 @@ const kPrivacyPolicy = LegalDoc(
     LegalSection('Contact Us', [
       Para('If you have any questions about this Privacy Policy or your data:',
           strong: true),
-      ContactLine(queryEmail, email: true),
-      ContactLine(kCompanyAddress),
+      ContactLine(kFounderEmail, email: true),
+      ContactLine(kPrivacyAddress),
     ]),
   ],
 );
@@ -277,6 +293,7 @@ const kPrivacyPolicy = LegalDoc(
 const kTermsOfService = LegalDoc(
   title: 'Terms of Service',
   version: 'Version 1',
+  address: kTermsAddress,
   sections: [
     LegalSection('Acceptance of Terms', [
       Para('By accessing or using Enervara ("the Platform", "we", "our", "us"), '
@@ -398,8 +415,8 @@ const kTermsOfService = LegalDoc(
     ]),
     LegalSection('Contact', [
       Para('For any questions regarding these Terms:', strong: true),
-      ContactLine(queryEmail, email: true),
-      ContactLine(kCompanyAddress),
+      ContactLine(kFounderEmail, email: true),
+      ContactLine(kTermsAddress),
     ]),
   ],
 );

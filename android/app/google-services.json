@@ -1,67 +1,26 @@
 {
   "project_info": {
-    "project_number": "585113598278",
-    "project_id": "health-81575",
-    "storage_bucket": "health-81575.firebasestorage.app"
+    "project_number": "322092793812",
+    "project_id": "enervara-app",
+    "storage_bucket": "enervara-app.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:585113598278:android:3b811048248f103e964d47",
+        "mobilesdk_app_id": "1:322092793812:android:c7d80ac4fc2ee461d4a041",
         "android_client_info": {
-          "package_name": "com.enervara.enervara"
+          "package_name": "com.enervara.app"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "585113598278-2so6j7cfi2s38icbf26iarfotvnem92t.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.enervara.enervara",
-            "certificate_hash": "890735b3bfaddef7c5251507c99aa9e072212f7a"
-          }
-        },
-        {
-          "client_id": "585113598278-7puapfu7u2fdlethsgsm112bfckn3hlc.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.enervara.enervara",
-            "certificate_hash": "5943667ad06561d90ae0b272a499c1ec9c37b08c"
-          }
-        },
-        {
-          "client_id": "585113598278-d2cud23e510ftsqq70qq7m9ll46n00qc.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.enervara.enervara",
-            "certificate_hash": "be0e2d8a84b3fd83e10946b3002c41905b552a28"
-          }
-        },
-        {
-          "client_id": "585113598278-uvn4vmcreqvtrtlina9v27i73lsf0c2r.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCGTRcaj2WzMy3U1xIbhWSt_lZ5stHQ4Rg"
+          "current_key": "AIzaSyAzoWYWfNLPfwIc5Cpgw974F_cFqkDV744"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "585113598278-uvn4vmcreqvtrtlina9v27i73lsf0c2r.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "585113598278-origfmhbm0kqvegfmkgotmvhlsfapivn.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.enervara.enervara"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
